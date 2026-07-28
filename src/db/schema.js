@@ -25,6 +25,7 @@ const matches = pgTable('matches', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
+
 // Commentary table
 const commentary = pgTable('commentary', {
   id: serial('id').primaryKey(),
