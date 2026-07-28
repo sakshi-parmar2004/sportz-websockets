@@ -18,7 +18,7 @@ matchesrouter.get("/", (req, res) => {
     db.select().from(matches).orderBy(desc(matches.createdAt)).limit(limit).then((result) => {
       res.status(200).json({ data: result });
     }).catch((error) => {
-      res.status(500).json({ error: "Internal server error" , details:JSON.stringify(error.message)});
+      res.status(500).json({ error: "Internal server error" , details:parsed.error.issues});
     } )
 
 });
@@ -26,11 +26,12 @@ matchesrouter.get("/", (req, res) => {
 matchesrouter.post("/", async(req, res) => {
   
   const parsed = createMatchSchema.safeParse(req.body);
-  const { data: { sport, homeTeam, awayTeam, startTime, endTime ,homeScore, awayScore
-   } } = parsed;
-  if (!parsed.success) {
+   if (!parsed.success) {
     return res.status(400).json({ errors: parsed.error.errors });
   }
+  const { data: { sport, homeTeam, awayTeam, startTime, endTime ,homeScore, awayScore
+   } } = parsed;
+ 
   try {
     // Logic to create a new match in the database
     const [event] = await db.insert(matches).values({...parsed.data ,
@@ -44,6 +45,6 @@ matchesrouter.post("/", async(req, res) => {
     res.status(201).json({ message: "Match created successfully" , data: event });
   }
   catch (error) {
-    res.status(500).json({ error: "Internal server error" , details:JSON.stringify(error.message)});
+    res.status(500).json({ error: "Internal server error" , details:parsed.error.issues});
   }
 });

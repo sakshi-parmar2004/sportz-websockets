@@ -8,16 +8,7 @@ export const MATCH_STATUS = {
 
 const positiveIntegerSchema = z.coerce.number().int().positive();
 const nonNegativeIntegerSchema = z.coerce.number().int().nonnegative();
-const isoDateStringSchema = z.string().trim().refine((value) => {
-  if (!/^\d{4}-\d{2}-\d{2}T/.test(value)) {
-    return false;
-  }
-
-  const parsed = new Date(value);
-  return !Number.isNaN(parsed.getTime());
-}, {
-  message: 'Must be a valid ISO date string',
-});
+const isoDateStringSchema = z.iso.datetime();
 
 export const listMatchesQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
