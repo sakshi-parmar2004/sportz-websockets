@@ -1,5 +1,5 @@
 import express from "express";
-import { matchesrouter } from "./routes/matchesRoutes";
+import { matchesrouter } from "./routes/matchesRoutes.js";
 
 const app = express();
 const PORT = 3000;
