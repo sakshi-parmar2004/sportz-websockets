@@ -18,24 +18,54 @@ export const broadcastJSON=(wss, payload)=>
 }
 
 export function setupWebSocketServer(server) {
-    const wss = new WebSocketServer({ server , path: "/ws" ,maxPayload: 1024 * 1024  }); // 10 MB
+    const wss = new WebSocketServer({
+        server,
+        path: "/ws",
+        maxPayload: 1024 * 1024
+    });
 
     wss.on("connection", (socket) => {
-sendJSON(socket, { message: "Welcome to the WebSocket server!" });
+        socket.isAlive = true;
 
-socket.on("error", (error) => {
-    console.error("WebSocket error:", error);
-});
+        socket.on("pong", () => {
+            socket.isAlive = true;
+        });
 
-})
- function broadcastMatchCreated(match) {
-    const payload = {
-        type: "match_created",
-        data: match,
-    };
-    broadcastJSON(wss, payload);
+        socket.on("close", () => {
+            console.log("Client disconnected");
+        });
 
+        socket.on("error", (err) => {
+            console.error("WebSocket error:", err);
+        });
 
-}
-return {broadcastMatchCreated};
+        sendJSON(socket, {
+            message: "Welcome to the WebSocket server!"
+        });
+    });
+
+    const interval = setInterval(() => {
+        wss.clients.forEach((client) => {
+            if (!client.isAlive) {
+                client.terminate();
+                return;
+            }
+
+            client.isAlive = false;
+            client.ping();
+        });
+    }, 30000);
+
+    wss.on("close", () => {
+        clearInterval(interval);
+    });
+
+    function broadcastMatchCreated(match) {
+        broadcastJSON(wss, {
+            type: "match_created",
+            data: match,
+        });
+    }
+
+    return { broadcastMatchCreated };
 }
