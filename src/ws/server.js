@@ -1,4 +1,5 @@
 import {WebSocket, WebSocketServer} from "ws";
+import { wsarcjet } from "../arcjet.js";
 
 export const sendJSON=(socket, payload)=>
 {
@@ -24,7 +25,32 @@ export function setupWebSocketServer(server) {
         maxPayload: 1024 * 1024
     });
 
-    wss.on("connection", (socket) => {
+    
+
+    wss.on("connection", async(socket,req) => {
+
+        if(wsarcjet) {
+
+            try {
+               const decision = await wsarcjet.protect(req);
+
+// console.dir(decision, { depth: null });
+// console.log("Mode:", arcjet_mode);
+                if (decision.isDenied()) {
+                    const code = decision.reason.isRateLimit ? 1013 : 1008;
+                    const reason = decision.reason.isRateLimit ? "Rate limit exceeded" : "Access denied by Arcjet security rules.";
+                    console.error(`WebSocket connection denied by Arcjet: ${reason}`);
+                    socket.close(code, reason);
+                    return;
+                }
+            }
+            catch (err) {
+                console.error("WebSocket connection denied by Arcjet:", err);
+                socket.close(1008, "Connection denied by Arcjet");
+                return;
+            }
+        }
+
         socket.isAlive = true;
 
         socket.on("pong", () => {

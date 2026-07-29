@@ -2,6 +2,7 @@ import express from "express";
 import { matchesrouter } from "./routes/matchesRoutes.js";
 import http from "http";
 import { setupWebSocketServer } from "./ws/server.js";
+import { securityMiddleware } from "./arcjet.js";
 
 
 const app = express();
@@ -12,10 +13,11 @@ const HOST = process.env.HOST || "0.0.0.0";
 const server = http.createServer(app);
 
 app.use(express.json());
+
+app.use(securityMiddleware());
 app.get("/", (req, res) => {
-  res.send("Hello, World!");
-}
-);
+  res.send("Welcome to the Sports API!");
+});
 app.use("/matches",matchesrouter);
 
 const { broadcastMatchCreated } = setupWebSocketServer(server);
